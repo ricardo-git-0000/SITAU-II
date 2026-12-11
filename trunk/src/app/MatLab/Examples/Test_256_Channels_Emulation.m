@@ -30,13 +30,20 @@ fprintf('=== INICIANDO PRUEBA DE 256 CANALES SITAU-II (MODO EMULACIÓN) ===\n');
 fprintf('Cargando archivo XML: %s\n', xml_path);
 
 %% 3. Abrir Sistema en Modo Emulación
-error = OpenSys(xml_path, ip, tcp_port_cfg, tcp_port_acq, pcie_enabled, emulates_sitau2);
+%error = OpenSys(xml_path, ip, tcp_port_cfg, tcp_port_acq, pcie_enabled, emulates_sitau2);
 
-if error ~= 0
-    error('Fallo al abrir el sistema SITAU-II. Código de error: %d', error);
-else
-    fprintf('[OK] Sistema abierto correctamente en modo Emulación.\n\n');
-end
+%if error ~= 0
+%    error('Fallo al abrir el sistema SITAU-II. Código de error: %d', error);
+%else
+%    fprintf('[OK] Sistema abierto correctamente en modo Emulación.\n\n');
+%end
+systemPath = fullfile(toolbox_path, 'BIN_256', filesep); % Usa la carpeta que contiene SITAU.XML para 256 canales.
+result = OpenSys(systemPath, ip, tcp_port_cfg, tcp_port_acq, pcie_enabled, emulates_sitau2); % Abre el sistema con el modo de emulacion ya definido.
+if result ~= 0 % Comprueba si ha fallado la apertura.
+    builtin('error', 'Fallo al abrir el sistema SITAU-II. Código de error: %d', result); % Muestra el fallo aunque exista una variable llamada error.
+else % Informa de que la apertura ha terminado correctamente.
+    fprintf('[OK] Sistema abierto correctamente en modo Emulación.\n\n'); % Confirma la apertura.
+end % Termina la comprobacion.
 
 %% 4. Verificar Configuración de Canales
 n_elem = ST2_GetProbeElementNumber();
@@ -61,7 +68,8 @@ step = 1;
 angle = 0;           % Ángulo lineal
 
 % Aplicar barrido lineal en toda la sonda de 256 canales
-result = ST2_PA_SetLinearScanConfig(aperture, start_element, end_element, step, angle);
+% Orden requerido: paso, apertura, elemento inicial, elemento final, angulo.
+result = ST2_PA_SetLinearScanConfig(step, aperture, start_element, end_element, angle); % Configura el barrido con los parametros en su posicion correcta.
 if result == 0
     fprintf('[OK] Leyes focales para 256 canales calculadas correctamente en stlib2.\n');
 else
